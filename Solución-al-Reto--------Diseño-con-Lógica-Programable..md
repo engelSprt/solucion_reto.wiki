@@ -2,11 +2,16 @@
 
 Introducción: 
 
-Utilizando los conocimientos adquiridos en la unidad de formación "Diseño con Lógica Programable", se nos propuso como reto crear un videojuego, utilizando como herramientas el software de processing y vivado, en cuanto a hardware, usar un sensor de acelerómetro ADXL345. 
+Utilizando los conocimientos adquiridos en la unidad de formación "Diseño con Lógica Programable", se nos propuso como reto crear un videojuego, utilizando como herramientas el software de processing y vivado, en cuanto a hardware, usar un sensor de acelerómetro ADXL345 para que el usuario pudiera interactuar con el juego. 
 
 
 
-Para nuestra solución, decidimos crear un juego con 2 personajes, uno con movimientos dependientes de la posición del acelerómetro, y el otro puede ser manipulado mediante teclado (teclas; 'a', 'd', 'w' y 's'). 
+Para la creación de nuestro juego decidimos basarnos en el anime Saint Seiya o mejor conocido en Latinoamérica como "Los caballeros del Zodiaco, agregamos un soundtrack de la serie y colocamos un fondo clásico de esta. Establecimos que este juego será multijugador de dos personas por lo cual creamos dos personajes, uno con movimientos dependientes de la posición del acelerómetro, y el otro puede ser manipulado mediante teclado (teclas; 'a', 'd', 'w' y 'x'), dentro de los movimientos disponibles tenemos salto, derecha, izquierda y movimiento especial.  
+Ahora mostramos el código principal del display del escenario 
+```c
+
+
+```
 
 En la primera parte, diseñamos los componentes que nos permitirían, obtener los datos del sensor, y al mismo tiempo enviarlos a la computadora, para posteriormente usarlos en los movimientos del personaje en el juego. 
 Los componentes declarados fueron los siguientes: 
