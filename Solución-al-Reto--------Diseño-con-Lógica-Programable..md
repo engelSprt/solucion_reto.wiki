@@ -7,7 +7,13 @@ Utilizando los conocimientos adquiridos en la unidad de formación "Diseño con 
 
 
 Para nuestra solución, decidimos crear un juego con 2 personajes, uno con movimientos dependientes de la posición del acelerómetro, y el otro puede ser manipulado mediante teclado (teclas; 'a', 'd', 'w' y 's'). 
-Como primer paso creamos los componentes a usar en vivado, en nuestro cado usamos tanto el puerto SPI, como el puerto UART, y como intermediario usamos a PicoBlaze, esto nos permitió hacer la lectura de los datos del sensor, a la vez estos mismos se enviaban a la computadora. 
+
+En la primera parte, diseñamos los componentes que nos permitirían, obtener los datos del sensor, y al mismo tiempo enviarlos a la computadora, para posteriormente usarlos en los movimientos del personaje en el juego. 
+Los componentes declarados fueron los siguientes: modulo UART, modulo SPI, un registro y como intermediario PicoBlaze. Una vez diseñados dichos componentes, se procede a hacer la unión de los mismos mediante diseño jerárquico en un archivo llamado "top_level". 
+El resultado se puede mostrar en la siguiente imagen del diagrama a bloques, en la cual podemos verificar que nuestros componentes están conectados de la manera correcta.
+
+![image](https://user-images.githubusercontent.com/100887194/158908967-e15b2aff-1479-4020-b899-e5ebdfc1bd6f.png)
+
 Para la parte del juego usamos processing, en la cual creamos clases para los distintos personajes, añadiéndoles características que hicieran ver el videojuego de una manera mas fluida. Para el programa principal usamos los personajes creados anteriormente, además de que añadimos una imagen y música de fondo con la finalidad de darle una mejor estética y hacer mas atractivo el videojuego.  
 
 
