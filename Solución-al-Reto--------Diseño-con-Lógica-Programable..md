@@ -11,7 +11,7 @@ En la primera parte, diseñamos los componentes que nos permitirían, obtener lo
 Los componentes declarados fueron los siguientes: 
 
 Modulo UART:
-```c
+```vhdl
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -182,7 +182,7 @@ end Behavioral;
 ```
 
 Modulo SPI: 
-```c
+```vhdl
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -271,7 +271,7 @@ end Behavioral;
 
 Registro: 
 
-```c
+```vhdl
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.STD_LOGIC_ARITH.ALL;
@@ -312,7 +312,7 @@ end Behavioral;
 ```
 
 PicoBlaze: 
-```c
+```vhdl
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
