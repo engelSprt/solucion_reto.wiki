@@ -7,286 +7,6 @@ Utilizando los conocimientos adquiridos en la unidad de formación "Diseño con 
 
 
 Para la creación de nuestro juego decidimos basarnos en el anime Saint Seiya o mejor conocido en Latinoamérica como "Los caballeros del Zodiaco, agregamos un soundtrack de la serie y colocamos un fondo clásico de esta. Establecimos que este juego será multijugador de dos personas por lo cual creamos dos personajes, uno con movimientos dependientes de la posición del acelerómetro, y el otro puede ser manipulado mediante teclado (teclas; 'a', 'd', 'w' y 'x'), dentro de los movimientos disponibles tenemos salto, derecha, izquierda y movimiento especial.  
-Ahora mostramos el código principal del display del escenario 
-```c
-final int WIDTH = 40;
-final int HEIGHT = 5;
-int[][] level = new int[HEIGHT][WIDTH];
-
-import processing.sound.*;
-SoundFile file;
-String audioName = "Musica_1.mp3";
-String path;
-
-import processing.serial.*; 
- 
-Serial port;  
-char inByte;
-int val;
-
-Player p1;
-Player2 p2;
-
-boolean right = false, left = false, up = false,x1=false,z=false;
- 
- 
- //SETUP/////////////////////////////
-void setup() {
-  size(595,420);
-  //De donde va a caer
-  p1 = new Player(WIDTH*5,HEIGHT*10);
-  p2 = new Player2(WIDTH*10,HEIGHT*10);
-  port = new Serial(this, "COM4", 9600); 
-
-    //Musica
-  path = sketchPath(audioName);
-  file = new SoundFile(this, path);
-  file.play();
-}
-void draw() {
-  
-  PImage bck; 
-  bck = loadImage("Fondo2.png");
-  background(bck);
-  if (0 < port.available()){  // If data is available to read,
-    val = port.read();
-  }
- if (val==254){
-   println(val);
-     inByte='d';
-     
-   }
-       
- else if(val==255){
-   println(val);
-     inByte='a';
-}
- //  inByte = 'z'; 
- 
-   
-   switch(inByte) {
-    case 'd': right = true; break;
-    case 'a': left = true; break;
-    case 'w': up = true; break;
-    case 'x': x1 = true; break;
-    case 'z': z = true; break;
-  
-  }
-p1.update(inByte);
-  p1.display();
-  p2.update();
-  p2.display();
-}//END DRAW///////////////////////////
-
- boolean place_free(int xx,int yy) {
-   xx = int(floor(xx));
-   yy = int(floor(yy));
-  if (yy < height-height/8) {
-      return true;
-  }
-  return false;
-}
-
-```
-En esta parte del código se encarga de poner todo en su lugar al momento de correr el juego, y para los personajes creamos dos clases que describirían su interacción con el escenario
-Para el jugador 1
-```c
-class Player {
-  int x,y;
-  float xSpeed,ySpeed;
-  float accel,deccel;
-  float maxXspd,maxYspd;
-  float xSave,ySave;
-  int xRep,yRep;
-  float gravity;
-  float state;
-  float stateRate;
-  float stateShift;
-  int charXShift;
-  int charYShift;
-  int pace;
-  char pos;
-  Player(int _x, int _y ) {
-    x = _x;
-    y = _y;
-    xSpeed = 0;
-    ySpeed = 0;
-    accel = 0.1;
-    deccel = 0.5;
-    maxXspd = 2;
-    maxYspd = 12;
-    xSave = 0;
-    ySave = 0;
-    xRep = 0;
-    yRep = 0;
-    gravity = 0.3;
-    stateRate = .1;
-    stateShift = 2;
-    charXShift = 22;
-    charYShift = 42;
-    pace = 2;
-  }
-  
-  void update(char pos) {
-    //Aqui ponemos lo que hará la imagen
-    if ( (pos=='d') ) {
-      xSpeed += accel;
-      if ( xSpeed > maxXspd ) {
-        xSpeed = maxXspd;
-      }
-      state = state + stateRate;
-            if (state >2) {
-            state =  stateRate;
-           }
-    }
-    //MOV
-    else if (pos=='a' ) {
-      xSpeed -= accel;
-      if ( xSpeed < -maxXspd ) {
-        xSpeed = -maxXspd;
-      }
-      state = state - stateRate;
-            if (state <-2) {
-            state = - stateRate;
-           }
-    }
-        //Movimiento especial
-    else if (pos=='x' )  {
-      //state=3;
-      //cout<<state;
-     // state=state;
-     state =3;
-      state = state + stateRate;
-            if (state >6) {
-           state =  stateRate;
-           }
-     }
-     else if ( z)  {
-      state=0;
-      }
-    else { //neither right or left pressed, decelerate
-      state = 0;
-      if ( xSpeed > 0 ) {
-        xSpeed -= deccel;
-        if ( xSpeed < 0 ) {
-           xSpeed = 0;
-        }
-      }
-      if ( xSpeed < 0 ) {
-        xSpeed += deccel;
-        if ( xSpeed > 0 ) {
-           xSpeed = 0;
-        }
-      }
-    }
-     
-    if ( pos=='w'){
-      if ( !place_free(x,y+pace) && !place_free(x+charXShift,y+pace)) {
-        ySpeed = -4.3;
-      }
-    }
-    ySpeed += gravity;
-    
-    int signX = (xSpeed<0) ? -pace : pace;
-    int signY = (ySpeed<0) ? -pace : pace;
-                 println("signX is" + signX);
-                 println("signY is" + signY);
-        
-    xRep += floor(abs(xSpeed));
-    yRep += floor(abs(ySpeed));
-                 println(xRep);
-                 println("yRep is" + yRep);             
-                 
-    for ( ; yRep > 0; yRep-- ) {
-      if ( place_free(x,y+signY) && place_free(x+charXShift,y+signY)) {
-        y += signY;
-      }
-      else {
-        ySpeed = 0;
-      }
-    }
-    
-    
-    for ( ; xRep > 0; xRep-- ) {
-      if ( place_free(x+signX,y-charYShift) && place_free(x+signX,y) ) {
-        x += signX;
-       if(x==580){
-       x=0;
-     }       
-     if(x==-20){
-       x=570;
-     }       
-     
-  }
-    else{
-      xSpeed = 0;
-    }
-  }
-
-  }
-  void display() {//DISPLAY///////////////
-    
-    //LEFTA
-    if (state <0 && state >=-1){
-     PImage leftB; //Almacenamos la imagen
-     leftB = loadImage("Andromeda_Pos5x.png");//loadImage("lefta.png");
-     image(leftB, x, y-charYShift);
-    }// END LEFTA
-    
-    //LEFTB
-     else if (state <-1 && state >=-2){ 
-     PImage leftB;
-     leftB = loadImage("Andromeda_Pos3x.png");//loadImage("leftb.png");
-     image(leftB, x, y-charYShift);
-    }// END LEFTB
-    
-     //RIGHTA
-      else if (state >0 && state <=1){
-      PImage rightA;
-     rightA = loadImage("Andromeda_Pos3x.png");//loadImage("righta.png");
-     image(rightA, x,y-charYShift);
-    }// END RIGHTA
-    
-    //RIGHTB
-     else if (state >1 && state <=2){
-     PImage rightB;
-     rightB = loadImage("Andromeda_Pos4x.png");//loadImage("rightb.png");
-     image(rightB, x, y-charYShift);
-    }// END RIGHTB
-    
-    //STILL
-    else if(state==0){
-     PImage still;
-     still = loadImage("Andromeda_Pos_1x.png");//loadImage("still.png"); Primera imagen
-     image(still, x, y-charYShift);
-    }//END STILL
-    //Moviemiento especial
-    if (state >3 && state <=4){
-     PImage Jeza; //Almacenamos la imagen
-     Jeza = loadImage("Mov3.png");//loadImage("lefta.png");
-     image(Jeza, x, y-charYShift);
-    }// END LEFTA
-    
-    //LEFTB
-     else if (state >1 && state <=2 && key=='x'){ 
-     PImage leftA;
-     leftA = loadImage("Mov1.png");//loadImage("leftb.png");
-     image(leftA, x, y-charYShift);
-    }// END LEFTB
-
-
-    
-    
-  }//END DISPLAY///////////////////
-  
-
-}//END CLASS///////////////////////
-```
-
-Para el jugador 2
-```c
-
-```
 En la primera parte, diseñamos los componentes que nos permitirían, obtener los datos del sensor, y al mismo tiempo enviarlos a la computadora, para posteriormente usarlos en los movimientos del personaje en el juego. 
 Los componentes declarados fueron los siguientes: 
 
@@ -690,6 +410,464 @@ El resultado se puede mostrar en la siguiente imagen del diagrama a bloques, en 
 ![image](https://user-images.githubusercontent.com/100887194/158908967-e15b2aff-1479-4020-b899-e5ebdfc1bd6f.png)
 
 Para la parte del juego usamos processing, en la cual creamos clases para los distintos personajes, añadiéndoles características que hicieran ver el videojuego de una manera mas fluida. Para el programa principal usamos los personajes creados anteriormente, además de que añadimos una imagen y música de fondo con la finalidad de darle una mejor estética y hacer mas atractivo el videojuego.  
+Ahora mostramos el código principal del display del escenario 
+```c
+final int WIDTH = 40;
+final int HEIGHT = 5;
+int[][] level = new int[HEIGHT][WIDTH];
+
+import processing.sound.*;
+SoundFile file;
+String audioName = "Musica_1.mp3";
+String path;
+
+import processing.serial.*; 
+ 
+Serial port;  
+char inByte;
+int val;
+
+Player p1;
+Player2 p2;
+
+boolean right = false, left = false, up = false,x1=false,z=false;
+ 
+ 
+ //SETUP/////////////////////////////
+void setup() {
+  size(595,420);
+  //De donde va a caer
+  p1 = new Player(WIDTH*5,HEIGHT*10);
+  p2 = new Player2(WIDTH*10,HEIGHT*10);
+  port = new Serial(this, "COM4", 9600); 
+
+    //Musica
+  path = sketchPath(audioName);
+  file = new SoundFile(this, path);
+  file.play();
+}
+void draw() {
+  
+  PImage bck; 
+  bck = loadImage("Fondo2.png");
+  background(bck);
+  if (0 < port.available()){  // If data is available to read,
+    val = port.read();
+  }
+ if (val==254){
+   println(val);
+     inByte='d';
+     
+   }
+       
+ else if(val==255){
+   println(val);
+     inByte='a';
+}
+ //  inByte = 'z'; 
+ 
+   
+   switch(inByte) {
+    case 'd': right = true; break;
+    case 'a': left = true; break;
+    case 'w': up = true; break;
+    case 'x': x1 = true; break;
+    case 'z': z = true; break;
+  
+  }
+p1.update(inByte);
+  p1.display();
+  p2.update();
+  p2.display();
+}//END DRAW///////////////////////////
+
+ boolean place_free(int xx,int yy) {
+   xx = int(floor(xx));
+   yy = int(floor(yy));
+  if (yy < height-height/8) {
+      return true;
+  }
+  return false;
+}
+
+```
+En esta parte del código se encarga de poner todo en su lugar al momento de correr el juego, y para los personajes creamos dos clases que describirían su interacción con el escenario
+Para el jugador 1
+```c
+class Player {
+  int x,y;
+  float xSpeed,ySpeed;
+  float accel,deccel;
+  float maxXspd,maxYspd;
+  float xSave,ySave;
+  int xRep,yRep;
+  float gravity;
+  float state;
+  float stateRate;
+  float stateShift;
+  int charXShift;
+  int charYShift;
+  int pace;
+  char pos;
+  Player(int _x, int _y ) {
+    x = _x;
+    y = _y;
+    xSpeed = 0;
+    ySpeed = 0;
+    accel = 0.1;
+    deccel = 0.5;
+    maxXspd = 2;
+    maxYspd = 12;
+    xSave = 0;
+    ySave = 0;
+    xRep = 0;
+    yRep = 0;
+    gravity = 0.3;
+    stateRate = .1;
+    stateShift = 2;
+    charXShift = 22;
+    charYShift = 42;
+    pace = 2;
+  }
+  
+  void update(char pos) {
+    //Aqui ponemos lo que hará la imagen
+    if ( (pos=='d') ) {
+      xSpeed += accel;
+      if ( xSpeed > maxXspd ) {
+        xSpeed = maxXspd;
+      }
+      state = state + stateRate;
+            if (state >2) {
+            state =  stateRate;
+           }
+    }
+    //MOV
+    else if (pos=='a' ) {
+      xSpeed -= accel;
+      if ( xSpeed < -maxXspd ) {
+        xSpeed = -maxXspd;
+      }
+      state = state - stateRate;
+            if (state <-2) {
+            state = - stateRate;
+           }
+    }
+        //Movimiento especial
+    else if (pos=='x' )  {
+      //state=3;
+      //cout<<state;
+     // state=state;
+     state =3;
+      state = state + stateRate;
+            if (state >6) {
+           state =  stateRate;
+           }
+     }
+     else if ( z)  {
+      state=0;
+      }
+    else { //neither right or left pressed, decelerate
+      state = 0;
+      if ( xSpeed > 0 ) {
+        xSpeed -= deccel;
+        if ( xSpeed < 0 ) {
+           xSpeed = 0;
+        }
+      }
+      if ( xSpeed < 0 ) {
+        xSpeed += deccel;
+        if ( xSpeed > 0 ) {
+           xSpeed = 0;
+        }
+      }
+    }
+     
+    if ( pos=='w'){
+      if ( !place_free(x,y+pace) && !place_free(x+charXShift,y+pace)) {
+        ySpeed = -4.3;
+      }
+    }
+    ySpeed += gravity;
+    
+    int signX = (xSpeed<0) ? -pace : pace;
+    int signY = (ySpeed<0) ? -pace : pace;
+                 println("signX is" + signX);
+                 println("signY is" + signY);
+        
+    xRep += floor(abs(xSpeed));
+    yRep += floor(abs(ySpeed));
+                 println(xRep);
+                 println("yRep is" + yRep);             
+                 
+    for ( ; yRep > 0; yRep-- ) {
+      if ( place_free(x,y+signY) && place_free(x+charXShift,y+signY)) {
+        y += signY;
+      }
+      else {
+        ySpeed = 0;
+      }
+    }
+    
+    
+    for ( ; xRep > 0; xRep-- ) {
+      if ( place_free(x+signX,y-charYShift) && place_free(x+signX,y) ) {
+        x += signX;
+       if(x==580){
+       x=0;
+     }       
+     if(x==-20){
+       x=570;
+     }       
+     
+  }
+    else{
+      xSpeed = 0;
+    }
+  }
+
+  }
+  void display() {//DISPLAY///////////////
+    
+    //LEFTA
+    if (state <0 && state >=-1){
+     PImage leftB; //Almacenamos la imagen
+     leftB = loadImage("Andromeda_Pos5x.png");//loadImage("lefta.png");
+     image(leftB, x, y-charYShift);
+    }// END LEFTA
+    
+    //LEFTB
+     else if (state <-1 && state >=-2){ 
+     PImage leftB;
+     leftB = loadImage("Andromeda_Pos3x.png");//loadImage("leftb.png");
+     image(leftB, x, y-charYShift);
+    }// END LEFTB
+    
+     //RIGHTA
+      else if (state >0 && state <=1){
+      PImage rightA;
+     rightA = loadImage("Andromeda_Pos3x.png");//loadImage("righta.png");
+     image(rightA, x,y-charYShift);
+    }// END RIGHTA
+    
+    //RIGHTB
+     else if (state >1 && state <=2){
+     PImage rightB;
+     rightB = loadImage("Andromeda_Pos4x.png");//loadImage("rightb.png");
+     image(rightB, x, y-charYShift);
+    }// END RIGHTB
+    
+    //STILL
+    else if(state==0){
+     PImage still;
+     still = loadImage("Andromeda_Pos_1x.png");//loadImage("still.png"); Primera imagen
+     image(still, x, y-charYShift);
+    }//END STILL
+    //Moviemiento especial
+    if (state >3 && state <=4){
+     PImage Jeza; //Almacenamos la imagen
+     Jeza = loadImage("Mov3.png");//loadImage("lefta.png");
+     image(Jeza, x, y-charYShift);
+    }// END LEFTA
+    
+    //LEFTB
+     else if (state >1 && state <=2 && key=='x'){ 
+     PImage leftA;
+     leftA = loadImage("Mov1.png");//loadImage("leftb.png");
+     image(leftA, x, y-charYShift);
+    }// END LEFTB
+
+
+    
+    
+  }//END DISPLAY///////////////////
+  
+
+}//END CLASS///////////////////////
+```
+
+Para el jugador 2
+```c
+class Player2 {
+  int x,y;
+  float xSpeed,ySpeed;
+  float accel,deccel;
+  float maxXspd,maxYspd;
+  float xSave,ySave;
+  int xRep,yRep;
+  float gravity;
+  float state;
+  float stateRate;
+  float stateShift;
+  int charXShift;
+  int charYShift;
+  int pace;
+  
+  Player2(int _x, int _y ) {
+    x = _x;
+    y = _y;
+    xSpeed = 2;
+    ySpeed = 2;
+    accel = 0.5;
+    deccel = 0.5;
+    maxXspd = 2;
+    maxYspd = 12;
+    xSave = 0;
+    ySave = 0;
+    xRep = 0;
+    yRep = 0;
+    gravity = 0.3;
+    stateRate = .1;
+    stateShift = 2;
+    charXShift = 22;
+    charYShift = 42;
+    pace = 2;
+  }
+  
+  void update() {
+    //Aqui ponemos lo que hará la imagen
+    if ( (keyPressed==true)&&(key=='d') ) {
+      xSpeed += accel;
+      if ( xSpeed > maxXspd ) {
+        xSpeed = maxXspd;
+      }
+      state = state + stateRate;
+            if (state >2) {
+            state =  stateRate;
+           }
+    }
+    //MOV
+    else if ( (keyPressed==true)&&(key=='a') ) {
+      xSpeed -= accel;
+      if ( xSpeed < -maxXspd ) {
+        xSpeed = -maxXspd;
+      }
+      state = state - stateRate;
+            if (state <-2) {
+            state = - stateRate;
+           }
+    }
+        //Movimiento especial
+    else if ( (keyPressed==true)&&(key=='x') ) {
+      //state=3;
+      //cout<<state;
+     // state=state;
+     state =3;
+      state = state + stateRate;
+            if (state >6) {
+           state =  stateRate;
+           }
+     }
+    else { //neither right or left pressed, decelerate
+      state = 0;
+      if ( xSpeed > 0 ) {
+        xSpeed -= deccel;
+        if ( xSpeed < 0 ) {
+           xSpeed = 0;
+        }
+      }
+      if ( xSpeed < 0 ) {
+        xSpeed += deccel;
+        if ( xSpeed > 0 ) {
+           xSpeed = 0;
+        }
+      }
+    }
+     
+    if ( (keyPressed==true)&&(key=='w') ) {
+      if ( !place_free(x,y+pace) && !place_free(x+charXShift,y+pace)) {
+        ySpeed = -4.3;
+      }
+    }
+    ySpeed += gravity;
+    
+    int signX = (xSpeed<0) ? -pace : pace;
+    int signY = (ySpeed<0) ? -pace : pace;
+                 println("signX is" + signX);
+                 println("signY is" + signY);
+        
+    xRep += floor(abs(xSpeed));
+    yRep += floor(abs(ySpeed));
+                 println(xRep);
+                 println("yRep is" + yRep);             
+                 
+    for ( ; yRep > 0; yRep-- ) {
+      if ( place_free(x,y+signY) && place_free(x+charXShift,y+signY)) {
+        y += signY;
+      }
+      else {
+        ySpeed = 0;
+      }
+    }
+    
+    
+    for ( ; xRep > 0; xRep-- ) {
+      if ( place_free(x+signX,y-charYShift) && place_free(x+signX,y) ) {
+        x += signX;
+    if(x==580){
+       x=0;
+     }       
+     if(x==-20){
+       x=570;
+     }
+    }
+    else{
+      xSpeed = 0;
+    }
+  }
+  }
+  void display() {//DISPLAY///////////////
+    
+    //LEFTA
+    if (state <0 && state >=-1){
+     PImage leftB; //Almacenamos la imagen
+     leftB = loadImage("Hyoga_pos1i.png");//loadImage("lefta.png");
+     image(leftB, x, y-charYShift);
+    }// END LEFTA
+    
+    //LEFTB
+     else if (state <-1 && state >=-2){ 
+     PImage leftB;
+     leftB = loadImage("Hyoga_pos2i.png");//loadImage("leftb.png");
+     image(leftB, x, y-charYShift);
+    }// END LEFTB
+    
+     //RIGHTA
+      else if (state >0 && state <=1){
+      PImage rightA;
+     rightA = loadImage("Hyoga_pos1d.png");//loadImage("righta.png");
+     image(rightA, x,y-charYShift);
+    }// END RIGHTA
+    
+    //RIGHTB
+     else if (state >1 && state <=2){
+     PImage rightB;
+     rightB = loadImage("Hyoga_pos2d.png");//loadImage("rightb.png");
+     image(rightB, x, y-charYShift);
+    }// END RIGHTB
+    
+    //STILL
+    else if(state==0){
+     PImage still;
+     still = loadImage("Hyoga_pos1.png");//loadImage("still.png"); Primera imagen
+     image(still, x, y-charYShift);
+    }//END STILL
+    //Moviemiento especial
+    if (state >3 && state <=4){
+     PImage Jeza; //Almacenamos la imagen
+     Jeza = loadImage("Hyoga_special.png");//loadImage("lefta.png");
+     image(Jeza, x, y-charYShift);
+    }// END LEFTA
+    
+    //LEFTB
+
+    
+    
+  }//END DISPLAY///////////////////
+  
+
+}//END CLASS///////////////////////
+```
 
 
 
