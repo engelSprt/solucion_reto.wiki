@@ -492,6 +492,8 @@ p1.update(inByte);
 
 ```
 En esta parte del código se encarga de poner todo en su lugar al momento de correr el juego, y para los personajes creamos dos clases que describirían su interacción con el escenario
+
+Tanto para la clase de player1 y player2 se uso la lógica de una maquina de estados, en este caso tenemos que cuando el personaje estuviera en estado x los personajes cambiarían al frame donde se hace ese movimiento especial, y así para los demás estados doende para el player2"a" y "left" serían izquierda, "d" y "right" derecha y "w" y "up" arriba, y en cada uno de estos estados se iban a hacer de uno a dos frames dependiendo la duración de la señal que recibía ya sea de la tarjeta Arty o del teclado 
 Para el jugador 1
 ```c
 class Player {
