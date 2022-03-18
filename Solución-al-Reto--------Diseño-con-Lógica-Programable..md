@@ -686,7 +686,7 @@ class Player {
 }//END CLASS///////////////////////
 ```
 
-Para el jugador 2
+Para el jugador 2, se uso el mismo concepto que el jugador 1, sin embargo se hicieron unos pequeños cambios, tanto el los frames y movimientos del personaje.
 ```c
 class Player2 {
   int x,y;
@@ -869,8 +869,12 @@ class Player2 {
 }//END CLASS///////////////////////
 ```
 
+El resultado grafico del juego se puede ver en la siguiente imagen, donde se aprecia a los 2 personajes sobre el un escenario de juego. 
+![image](https://user-images.githubusercontent.com/100887194/158913324-5e6e3289-6dab-4200-9406-4a7711cf92b2.png)
+
+Para ver el funcionamiento del juego, los movimientos de los personajes y el uso del acelerometro, puede hacer click en el siguiente enlace: [Video Demostrativo](https://www.youtube.com/watch?v=5emoO7hrtCA) 
 
 
 Conclusión: Nos pareció un reto bastante interesante, pues nos permitió reflejar los conocimientos que adquirimos durante la unidad de formación, al mismo tiempo también reforzábamos dichos conocimientos. 
-Mediante el desarrollo encontramos algunas dificultades, como lo fueron errores en la lógica de programación u otros como la lectura de los datos del sensor, sin embargo, con la ayuda de los docentes, logramos darle solución al reto de manera exitosa, como se puede observar haciendo click en el siguiente enlace: [Video demostrativo](https://www.youtube.com/watch?v=5emoO7hrtCA)
+Mediante el desarrollo encontramos algunas dificultades, como lo fueron errores en la lógica de programación u otros como la lectura de los datos del sensor, sin embargo, con la ayuda de los docentes, logramos darle solución al reto de manera exitosa.
 
