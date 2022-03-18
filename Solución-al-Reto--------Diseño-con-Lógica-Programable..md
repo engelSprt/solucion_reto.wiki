@@ -870,6 +870,7 @@ class Player2 {
 ```
 
 El resultado grafico del juego se puede ver en la siguiente imagen, donde se aprecia a los 2 personajes sobre el un escenario de juego. 
+
 ![image](https://user-images.githubusercontent.com/100887194/158913324-5e6e3289-6dab-4200-9406-4a7711cf92b2.png)
 
 Para ver el funcionamiento del juego, los movimientos de los personajes y el uso del acelerometro, puede hacer click en el siguiente enlace: [Video Demostrativo](https://www.youtube.com/watch?v=5emoO7hrtCA) 
